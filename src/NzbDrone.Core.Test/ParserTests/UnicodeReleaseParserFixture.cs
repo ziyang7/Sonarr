@@ -164,6 +164,32 @@ namespace NzbDrone.Core.Test.ParserTests
             }
         }
 
+        [Test]
+        public void ci_diagnostic_dump_parse_results()
+        {
+            var titles = new[]
+            {
+                "[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Kubikiri Cycle: Aoiro Savant to Zaregotozukai 10-bit 1080p HEVC BDRip S01 [Reseed Fin]",
+                "[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Anime Series Title 10-bit 1080p HEVC BDRip [Fin]",
+                "[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Anime Series Title 10 bit 1080p HEVC BDRip [Fin]",
+                "[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Anime Series Title 8bit 1080p AVC BDRip [Fin]",
+                "[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Anime Series Title 1080p AVC BDRip [Fin]",
+                "[VCB-Studio] Anime Series Title / 斩首循环 蓝色学者与戏言跟班 10-bit 1080p HEVC BDRip [Fin]",
+                "[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Anime Series Title S2 10-bit 1080p HEVC BDRip [Fin]",
+                "[Sakurato] 斩首循环 / Anime Series Title - 05 [1080p][CHS]",
+            };
+
+            var lines = titles.Select(t =>
+            {
+                var r = Parser.Parser.ParseTitle(t);
+                return r == null
+                    ? $"DIAG | {t} | null"
+                    : $"DIAG | {t} | title={r.SeriesTitle} | abs=[{string.Join(",", r.AbsoluteEpisodeNumbers)}] | seasons=[{string.Join(",", r.SeasonNumbers)}] | eps=[{string.Join(",", r.EpisodeNumbers)}] | full={r.FullSeason} | group={r.ReleaseGroup}";
+            });
+
+            Assert.Fail("\n" + string.Join("\n", lines));
+        }
+
         [TestCase("【高清剧集网发布 www.DDHDTV.com】当我飞奔向你[全24集][国语音轨+简繁英字幕].Series.Towards.You.S01.2023.1080p.NF.WEB-DL.H264.DDP2.0-SeeWEB", "Series Towards You", "SeeWEB", 1)]
         public void should_parse_full_season_releases(string postTitle, string title, string releaseGroup, int season)
         {
