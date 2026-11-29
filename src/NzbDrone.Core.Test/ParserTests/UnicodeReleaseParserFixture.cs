@@ -148,6 +148,34 @@ namespace NzbDrone.Core.Test.ParserTests
             result.FullSeason.Should().BeFalse();
         }
 
+        [TestCase("[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Anime Series Title 10-bit 1080p HEVC BDRip [Fin]")]
+        [TestCase("[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Anime Series Title 10 bit 1080p HEVC BDRip [Fin]")]
+        [TestCase("[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Anime Series Title 8bit 1080p AVC BDRip [Fin]")]
+        [TestCase("[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Anime Series Title 1080p AVC BDRip [Fin]")]
+        [TestCase("[VCB-Studio] Anime Series Title / 斩首循环 蓝色学者与戏言跟班 10-bit 1080p HEVC BDRip [Fin]")]
+        [TestCase("[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Anime Series Title S2 10-bit 1080p HEVC BDRip [Fin]")]
+        public void should_not_parse_bit_depth_or_resolution_as_absolute_episode_number(string postTitle)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+
+            if (result != null)
+            {
+                result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            }
+        }
+
+        [TestCase("[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Anime Series Title 10-bit 1080p HEVC BDRip S01 [Reseed Fin]", 1)]
+        [TestCase("[VCB-Studio] 斩首循环 蓝色学者与戏言跟班 / Anime Series Title S2 10-bit 1080p HEVC BDRip [Fin]", 2)]
+        public void should_parse_season_pack_with_bit_depth_after_title(string postTitle, int season)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Should().NotBeNull();
+            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.EpisodeNumbers.Should().BeEmpty();
+            result.FullSeason.Should().BeTrue();
+            result.SeasonNumbers.Should().Equal(season);
+        }
+
         [TestCase("【高清剧集网发布 www.DDHDTV.com】当我飞奔向你[全24集][国语音轨+简繁英字幕].Series.Towards.You.S01.2023.1080p.NF.WEB-DL.H264.DDP2.0-SeeWEB", "Series Towards You", "SeeWEB", 1)]
         public void should_parse_full_season_releases(string postTitle, string title, string releaseGroup, int season)
         {
